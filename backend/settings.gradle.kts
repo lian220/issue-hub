@@ -10,6 +10,7 @@ include(
     "infra-persistence",
     // "infra-kafka",  // Phase 2 이후 활성화
     "infra-webhook",
+    "infra-n8n",
     "infra-llm",
     "app-api",
     "app-scheduler"

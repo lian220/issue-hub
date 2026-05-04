@@ -13,10 +13,12 @@ dependencies {
     implementation(project(":infra-persistence"))
     // implementation(project(":infra-kafka"))  // Phase 2 이후 활성화
     implementation(project(":infra-webhook"))
+    implementation(project(":infra-n8n"))
 
     implementation(libs.bundles.spring.web)
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.security)
+    implementation(libs.spring.boot.starter.oauth2.resource.server)
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.spring.boot.starter.data.redis)
 }
