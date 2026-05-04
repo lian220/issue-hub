@@ -39,34 +39,35 @@ services:
       - kafka
     restart: unless-stopped
 
-  # === Local Development (Aiven/Upstash 없이 로컬 개발 시) ===
-  postgres:
+  # === Local DB (Aiven/Upstash 없이 로컬 개발 시에만 사용) ===
+  # 사용법: docker compose --profile local-db up -d
+  postgres-local:
     image: pgvector/pgvector:pg16
-    container_name: issuehub-postgres
+    container_name: issuehub-postgres-local
     profiles:
-      - local
+      - local-db
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-issuehub}
-      POSTGRES_USER: ${POSTGRES_USER:-issuehub}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-issuehub_dev}
+      POSTGRES_DB: issuehub
+      POSTGRES_USER: issuehub
+      POSTGRES_PASSWORD: issuehub_dev
     ports:
       - "5432:5432"
     volumes:
       - ./postgres_data:/var/lib/postgresql/data
       - ./deploy/postgres/init-schemas.sh:/docker-entrypoint-initdb.d/init-schemas.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-issuehub} -d ${POSTGRES_DB:-issuehub}"]
+      test: ["CMD-SHELL", "pg_isready -U issuehub -d issuehub"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 30s
     restart: unless-stopped
 
-  redis:
+  redis-local:
     image: redis:7-alpine
-    container_name: issuehub-redis
+    container_name: issuehub-redis-local
     profiles:
-      - local
+      - local-db
     ports:
       - "6379:6379"
     volumes:
@@ -78,7 +79,27 @@ services:
       retries: 5
     restart: unless-stopped
 
-  # === 연동 + 인증 ===
+  # === 연동 + 인증 (n8n/Keycloak 전용 로컬 postgres) ===
+  infra-postgres:
+    image: postgres:16-alpine
+    container_name: issuehub-infra-postgres
+    profiles:
+      - local
+    environment:
+      POSTGRES_DB: infra
+      POSTGRES_USER: infra
+      POSTGRES_PASSWORD: infra_dev
+    volumes:
+      - ./infra_postgres_data:/var/lib/postgresql/data
+      - ./deploy/postgres/init-schemas.sh:/docker-entrypoint-initdb.d/init-schemas.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U infra -d infra"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
   n8n:
     image: n8nio/n8n:1.70.3
     container_name: issuehub-n8n
@@ -92,15 +113,15 @@ services:
       N8N_PROTOCOL: http
       WEBHOOK_URL: http://localhost:5678/
       DB_TYPE: postgresdb
-      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_HOST: infra-postgres
       DB_POSTGRESDB_PORT: 5432
-      DB_POSTGRESDB_DATABASE: ${POSTGRES_DB:-issuehub}
-      DB_POSTGRESDB_USER: ${POSTGRES_USER:-issuehub}
-      DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD:-issuehub_dev}
+      DB_POSTGRESDB_DATABASE: infra
+      DB_POSTGRESDB_USER: infra
+      DB_POSTGRESDB_PASSWORD: infra_dev
     volumes:
       - ./n8n_data:/home/node/.n8n
     depends_on:
-      postgres:
+      infra-postgres:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz || exit 1"]
@@ -123,16 +144,16 @@ services:
       - "8180:8080"
     environment:
       KC_DB: postgres
-      KC_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-issuehub}
-      KC_DB_USERNAME: ${POSTGRES_USER:-issuehub}
-      KC_DB_PASSWORD: ${POSTGRES_PASSWORD:-issuehub_dev}
+      KC_DB_URL: jdbc:postgresql://infra-postgres:5432/infra
+      KC_DB_USERNAME: infra
+      KC_DB_PASSWORD: infra_dev
       KC_DB_SCHEMA: keycloak
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-issuehub_dev}
     volumes:
       - ./deploy/keycloak/issuehub-realm.json:/opt/keycloak/data/import/issuehub-realm.json:ro
     depends_on:
-      postgres:
+      infra-postgres:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\n\r\n' >&3 && cat <&3 | grep -q '\"status\":\"UP\"'"]

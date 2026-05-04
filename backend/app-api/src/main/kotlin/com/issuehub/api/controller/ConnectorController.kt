@@ -6,6 +6,7 @@ import com.issuehub.connector.port.inbound.SyncUseCase
 import com.issuehub.connector.port.inbound.SyncUseCase.SyncResult
 import com.issuehub.domain.enums.ConnectorPlatform
 import com.issuehub.domain.model.ConnectorConfig
+import org.springframework.context.annotation.Profile
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
+@Profile("legacy") // TODO: 기존 ConnectorController — IntegrationController로 교체됨
 @RestController
 @RequestMapping("/api/v1/connectors")
 class ConnectorController(

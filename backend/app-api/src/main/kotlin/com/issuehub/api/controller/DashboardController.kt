@@ -7,8 +7,10 @@ import com.issuehub.issue.port.inbound.SearchIssueUseCase.SearchIssueQuery
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.context.annotation.Profile
 import org.springframework.web.bind.annotation.RestController
 
+@Profile("legacy")
 @RestController
 @RequestMapping("/api/v1/dashboard")
 class DashboardController(
