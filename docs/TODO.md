@@ -231,26 +231,22 @@
 - [x] ~~Keycloak Realm 자동 임포트 (ADMIN/MEMBER 역할, 테스트 유저)~~
 - [x] ~~.env.example 생성~~
 
-### 2. BE 연동 API (Plan 3 — 작성 필요)
+### ~~2. BE 연동 API~~ ✅ 완료 (2026-05-04)
 
-- [ ] **core-connector 모듈 구현** — LIH-128
-  - ConfigureConnectorUseCase, TestConnectionUseCase 구현체
-  - ManageWorkflowPort (→ n8n API)
+> PR: https://github.com/lian220/issue-hub/pull/8
+> 플랜: docs/superpowers/plans/2026-05-04-plan3-be-integration-api.md
 
-- [ ] **infra-n8n 모듈 신규 생성**
-  - n8n REST API Adapter (워크플로우 CRUD, credential 관리)
-  - 워크플로우 JSON 템플릿 5개 (slack-error-monitor, jira-issue-receiver 등)
-
-- [ ] **Webhook API + 대기 이슈 API** — LIH-113
-  - POST /webhooks/issues, /webhooks/slack-events, /webhooks/slack-interactive
-  - GET/POST /pending-issues (확인/무시)
-
-- [ ] **Keycloak Spring Security 연동**
-  - spring-boot-starter-oauth2-resource-server
-  - JWT 검증 + RBAC (@PreAuthorize)
-
-- [ ] **OAuth 콜백 API**
-  - GET /oauth/callback/jira, /oauth/callback/slack
+- [x] ~~core-connector: ManageIntegrationUseCase + ManagePendingIssueUseCase~~ — LIH-128
+- [x] ~~infra-n8n 모듈 신규 생성 (n8n REST API Adapter)~~
+- [x] ~~infra-persistence: Integration + PendingIssue JPA Adapter~~
+- [x] ~~Webhook API: /webhooks/issues, /slack-events, /slack-interactive~~ — LIH-113
+- [x] ~~Pending Issues API: GET/POST /pending-issues~~ — LIH-134
+- [x] ~~Keycloak Spring Security (JWT + RBAC)~~
+- [x] ~~OAuth 콜백 스텁 (Jira/Slack)~~
+- [x] ~~IntegrationController + PendingIssueController~~
+- [x] ~~단위 테스트 6개 통과~~
+- [x] ~~인프라 전환: Supabase DB + Upstash Redis (원격)~~
+- [x] ~~실행 스크립트: scripts/run-be.sh, run-fe.sh, run-infra.sh, run-all.sh~~
 
 ### 3. FE Mock → 실 API 연동
 
